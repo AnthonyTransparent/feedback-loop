@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operator OS — Daily Reflection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --surface3: #252525;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #f5f3ef;
+    --text2: #b8b4ae;
+    --text3: #787470;
+    --accent: #e8d5a3;
+    --accent2: #c4a96b;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --blue: #5b8dee;
+    --orange: #e87d3e;
+    --mono: 'Rubik', sans-serif;
+    --display: 'Rubik', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .nav-logo span { color: var(--text3); font-weight: 400; }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .streak-pill {
+    display: flex; align-items: center; gap: 0.4rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .streak-fire { font-size: 0.9rem; }
+  .nav-tabs { display: flex; gap: 0.25rem; }
+  .nav-tab {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 0.8rem;
+    color: var(--text2); padding: 0.4rem 0.75rem;
+    border-radius: 4px; transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .nav-tab:hover { color: var(--text2); background: var(--surface2); }
+  .nav-tab.active { color: var(--accent); background: var(--surface2); border: 1px solid var(--border2); }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; padding: 2rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===================== DASHBOARD ===================== */
+  .dashboard-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .date-display {
+    font-family: var(--display);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+  .greeting {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .greeting em { color: var(--accent); font-style: normal; }
+
+  .btn-log {
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none; cursor: pointer;
+    font-family: var(--display); font-weight: 700;
+    font-size: 0.8rem; letter-spacing: 0.08em;
+    padding: 0.75rem 1.5rem; border-radius: 6px;
+    transition: all 0.15s; white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .btn-log:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-log:active { transform: translateY(0); }
+
+  /* STATS ROW */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 0.5rem;
+  }
+  .stat-value {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-value.green { color: var(--green); }
+  .stat-value.accent { color: var(--accent); }
+  .stat-sub { font-size: 0.75rem; color: var(--text2); margin-top: 0.35rem; }
+
+  /* HEATMAP */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+  .heatmap-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+  .heatmap-months {
+    display: flex; gap: 0; margin-bottom: 0.5rem;
+    padding-left: 28px;
+  }
+  .heatmap-month-label {
+    font-size: 0.65rem; color: var(--text3);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    flex: 1; min-width: 0;
+  }
+  .heatmap-grid-wrap { display: flex; gap: 8px; }
+  .heatmap-days-col { display: flex; flex-direction: column; gap: 4px; margin-right: 4px; padding-top: 2px; }
+  .heatmap-day-label { font-size: 0.6rem; color: var(--text3); height: 12px; line-height: 12px; width: 20px; }
+  .heatmap-weeks { display: flex; gap: 4px; }
+  .heatmap-week { display: flex; flex-direction: column; gap: 4px; }
+  .heatmap-cell {
+    width: 12px; height: 12px; border-radius: 2px;
+    background: var(--surface3);
+    cursor: pointer; transition: transform 0.1s;
+    position: relative;
+  }
+  .heatmap-cell:hover { transform: scale(1.4); z-index: 10; }
+  .heatmap-cell.logged-1 { background: #4caf7d33; border: 1px solid #4caf7d55; }
+  .heatmap-cell.logged-2 { background: #4caf7d66; }
+  .heatmap-cell.logged-3 { background: #4caf7d99; }
+  .heatmap-cell.logged-4 { background: var(--green); }
+  .heatmap-cell.today { outline: 1px solid var(--accent); outline-offset: 1px; }
+  .heatmap-cell.future { background: transparent; cursor: default; }
+  .heatmap-legend { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+  .legend-label { font-size: 0.65rem; color: var(--text3); }
+  .legend-cells { display: flex; gap: 3px; }
+  .legend-cell { width: 12px; height: 12px; border-radius: 2px; }
+
+  /* TWO-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+
+  /* BENCHMARK CARD */
+  .bench-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .bench-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .bench-item:last-child { border-bottom: none; }
+  .bench-name { font-size: 0.85rem; color: var(--text); }
+  .bench-bar-wrap { flex: 1; margin: 0 1rem; height: 4px; background: var(--surface3); border-radius: 2px; }
+  .bench-bar { height: 4px; border-radius: 2px; background: var(--accent2); transition: width 0.6s ease; }
+  .bench-bar.green { background: var(--green); }
+  .bench-bar.red { background: var(--red); }
+  .bench-pct { font-size: 0.8rem; color: var(--text2); min-width: 30px; text-align: right; font-weight: 500; }
+
+  /* RECENT ENTRIES */
+  .entries-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .entry-card:hover { border-color: var(--border2); }
+  .entry-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .entry-date { font-size: 0.78rem; letter-spacing: 0.04em; color: var(--text2); }
+  .entry-score { font-size: 0.75rem; color: var(--accent); font-weight: 500; }
+  .entry-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .chip {
+    font-size: 0.65rem; padding: 0.2rem 0.6rem;
+    border-radius: 999px; letter-spacing: 0.05em;
+    border: 1px solid;
+  }
+  .chip.win { background: #4caf7d15; border-color: #4caf7d40; color: var(--green); }
+  .chip.build { background: #5b8dee15; border-color: #5b8dee40; color: var(--blue); }
+  .chip.stop { background: #e05c5c15; border-color: #e05c5c40; color: var(--red); }
+  .chip.energy { background: #e87d3e15; border-color: #e87d3e40; color: var(--orange); }
+
+  /* ===================== LOG VIEW ===================== */
+  .log-header { margin-bottom: 2rem; }
+  .log-title {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .log-subtitle { font-size: 0.8rem; color: var(--text3); }
+
+  .phase-nav { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+  .phase-dot {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; letter-spacing: 0.08em;
+    padding: 0.4rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text3);
+    transition: all 0.15s;
+  }
+  .phase-dot.done { border-color: var(--green); color: var(--green); background: #4caf7d10; }
+  .phase-dot.active { border-color: var(--accent2); color: var(--accent); background: #e8d5a310; }
+  .phase-dot-num {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 500;
+    background: var(--surface3); color: var(--text3);
+  }
+  .phase-dot.active .phase-dot-num { background: var(--accent2); color: #0a0a0a; }
+  .phase-dot.done .phase-dot-num { background: var(--green); color: #0a0a0a; }
+
+  .phase-panel { display: none; }
+  .phase-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .phase-card-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+  .phase-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .phase-icon.green { background: #4caf7d15; }
+  .phase-icon.blue { background: #5b8dee15; }
+  .phase-icon.red { background: #e05c5c15; }
+  .phase-icon.orange { background: #e87d3e15; }
+  .phase-card-title {
+    font-family: var(--display);
+    font-size: 1.1rem; font-weight: 600;
+    color: var(--text); margin-bottom: 0.2rem;
+  }
+  .phase-card-sub { font-size: 0.85rem; color: var(--text2); line-height: 1.5; }
+
+  .timer-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .timer-display {
+    font-family: var(--display); font-size: 1.5rem; font-weight: 700;
+    color: var(--accent); min-width: 60px;
+  }
+  .timer-track { flex: 1; height: 3px; background: var(--surface3); border-radius: 2px; }
+  .timer-fill { height: 3px; border-radius: 2px; background: var(--accent2); transition: width 1s linear; }
+
+  /* PROMPTS */
+  .prompts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .prompt-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    font-family: var(--mono);
+  }
+  .prompt-btn:hover { border-color: var(--accent2); background: var(--surface3); }
+  .prompt-btn.selected { border-color: var(--accent2); background: #e8d5a308; }
+  .prompt-category { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.25rem; }
+  .prompt-text { font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+
+  /* TEXTAREA */
+  .field-label {
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text2); margin-bottom: 0.5rem; display: block;
+  }
+  textarea {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    font-family: var(--mono); font-size: 0.9rem;
+    padding: 1rem; resize: vertical; min-height: 120px;
+    line-height: 1.7; transition: border-color 0.15s;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--accent2); }
+  textarea::placeholder { color: var(--text3); }
+
+  /* BENCHMARKS IN LOG */
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .bench-toggle {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.75rem 1rem;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .bench-toggle:hover { border-color: var(--border2); }
+  .bench-toggle.yes { border-color: var(--green); background: #4caf7d0a; }
+  .bench-toggle.partial { border-color: var(--orange); background: #e87d3e0a; }
+  .bench-toggle.no { border-color: var(--red); background: #e05c5c0a; }
+  .bench-toggle-icon { font-size: 1rem; }
+  .bench-toggle-label { font-size: 0.82rem; color: var(--text); }
+  .bench-toggle-state { margin-left: auto; font-size: 0.65rem; letter-spacing: 0.08em; }
+  .bench-toggle.yes .bench-toggle-state { color: var(--green); }
+  .bench-toggle.partial .bench-toggle-state { color: var(--orange); }
+  .bench-toggle.no .bench-toggle-state { color: var(--red); }
+
+  /* ENERGY SLIDER */
+  .energy-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .energy-label { font-size: 0.85rem; color: var(--text2); min-width: 100px; }
+  input[type=range] {
+    flex: 1; accent-color: var(--accent2);
+    height: 4px; cursor: pointer;
+  }
+  .energy-val { font-family: var(--display); font-size: 1.1rem; font-weight: 700; color: var(--accent); min-width: 30px; }
+
+  /* NAV BTNS */
+  .nav-btns { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+  .btn-back {
+    background: none; border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.6rem 1.25rem;
+    font-family: var(--mono); font-size: 0.75rem;
+    color: var(--text3); cursor: pointer; transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--border2); color: var(--text2); }
+  .btn-next {
+    background: var(--accent); color: #0a0a0a;
+    border: none; border-radius: 6px;
+    padding: 0.6rem 1.5rem;
+    font-family: var(--display); font-size: 0.75rem;
+    font-weight: 700; letter-spacing: 0.08em;
+    cursor: pointer; transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn-next:hover { background: var(--accent2); }
+
+  /* AI COACHING */
+  .coaching-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .coaching-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .coaching-badge {
+    background: #e8d5a315; border: 1px solid var(--accent2);
+    border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.65rem; letter-spacing: 0.1em; color: var(--accent);
+    text-transform: uppercase;
+  }
+  .coaching-output {
+    font-size: 0.92rem; line-height: 1.85;
+    color: var(--text); min-height: 80px;
+  }
+  .coaching-output p { margin-bottom: 0.75rem; }
+  .coaching-output strong { color: var(--text); font-weight: 500; }
+  .coaching-output .highlight { color: var(--accent); }
+  .thinking-dots { display: inline-flex; gap: 4px; }
+  .thinking-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent2); display: inline-block;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+  /* ===================== HISTORY VIEW ===================== */
+  .history-grid { display: flex; flex-direction: column; gap: 1rem; }
+  .history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .history-card:hover { border-color: var(--border2); }
+  .history-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+  }
+  .history-date { font-family: var(--display); font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .history-score-badge {
+    font-size: 0.7rem; padding: 0.2rem 0.6rem;
+    border-radius: 999px; border: 1px solid;
+  }
+  .score-high { background: #4caf7d15; border-color: #4caf7d40; color: var(--green); }
+  .score-mid { background: #e8d5a315; border-color: #e8d5a340; color: var(--accent); }
+  .score-low { background: #e05c5c15; border-color: #e05c5c40; color: var(--red); }
+  .history-body { padding: 1rem 1.25rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .history-section-title { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.35rem; }
+  .history-section-text { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+  .history-expanded { display: none; padding: 1.25rem; border-top: 1px solid var(--border); }
+  .history-expanded.open { display: block; }
+  .history-ai-summary { font-size: 0.85rem; color: var(--text2); line-height: 1.8; }
+
+  /* INSIGHTS PANEL */
+  .insight-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.25rem;
+  }
+  .insight-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .insight-title { font-family: var(--display); font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 0.35rem; }
+  .insight-text { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 12px; padding: 2rem;
+    max-width: 600px; width: 100%;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .modal-title { font-family: var(--display); font-size: 1.1rem; font-weight: 700; }
+  .modal-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 1.2rem; }
+  .modal-close:hover { color: var(--text); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 4rem 2rem;
+    border: 1px dashed var(--border2);
+    border-radius: 12px;
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .empty-title { font-family: var(--display); font-size: 1rem; font-weight: 600; color: var(--text2); margin-bottom: 0.5rem; }
+  .empty-sub { font-size: 0.8rem; color: var(--text3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .main { padding: 1rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .prompts-grid, .bench-grid { grid-template-columns: 1fr; }
+    .history-body { grid-template-columns: 1fr; }
+    .insight-cards { grid-template-columns: 1fr; }
+    nav { padding: 1rem; }
+    .nav-tabs { display: none; }
+  }
+
+  /* TOOLTIPS */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface3); border: 1px solid var(--border2);
+    border-radius: 4px; padding: 0.3rem 0.6rem;
+    font-size: 0.65rem; color: var(--text2);
+    white-space: nowrap; z-index: 50;
+    pointer-events: none;
+  }
+
+  .no-entries-msg {
+    text-align: center; padding: 2rem;
+    font-size: 0.85rem; color: var(--text2);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Operator <span>OS</span></div>
+    <div class="nav-right">
+      <div class="streak-pill">
+        <span class="streak-fire">🔥</span>
+        <span id="nav-streak">0</span> day streak
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showView('dashboard')">Dashboard</button>
+        <button class="nav-tab" onclick="showView('log')">Log Today</button>
+        <button class="nav-tab" onclick="showView('history')">History</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <div id="view-dashboard" class="view active">
+      <div class="dashboard-header">
+        <div>
+          <div class="date-display" id="dash-date"></div>
+          <div class="greeting">Good <em id="time-of-day">morning</em>, Operator.</div>
+        </div>
+        <button class="btn-log" onclick="showView('log')">+ Log Today</button>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Current Streak</div>
+          <div class="stat-value accent" id="stat-streak">0</div>
+          <div class="stat-sub">days logged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Month</div>
+          <div class="stat-value" id="stat-month">0</div>
+          <div class="stat-sub">of <span id="stat-month-days">30</span> days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Energy</div>
+          <div class="stat-value green" id="stat-energy">—</div>
+          <div class="stat-sub">last 7 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Entries</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-sub">reflections logged</div>
+        </div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div class="section-header">
+        <div class="section-title">Activity — last 6 months</div>
+      </div>
+      <div class="heatmap-wrap">
+        <div id="heatmap-container"></div>
+        <div class="heatmap-legend">
+          <div class="legend-label">Less</div>
+          <div class="legend-cells">
+            <div class="legend-cell" style="background:var(--surface3)"></div>
+            <div class="legend-cell logged-1 heatmap-cell"></div>
+            <div class="legend-cell logged-2 heatmap-cell"></div>
+            <div class="legend-cell logged-3 heatmap-cell"></div>
+            <div class="legend-cell logged-4 heatmap-cell" style="width:12px;height:12px;border-radius:2px;"></div>
+          </div>
+          <div class="legend-label">More</div>
+        </div>
+      </div>
+
+      <!-- BENCHMARKS + RECENT -->
+      <div class="two-col">
+        <!-- BENCHMARKS SUMMARY -->
+        <div>
+          <div class="section-header"><div class="section-title">Weekly benchmark avg</div></div>
+          <div class="bench-card">
+            <div id="bench-summary-list">
+              <div class="no-entries-msg">Log a few days to see benchmark trends</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ENTRIES -->
+        <div>
+          <div class="section-header"><div class="section-title">Recent entries</div></div>
+          <div class="entries-list" id="recent-entries-list">
+            <div class="no-entries-msg">No entries yet — start logging!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSIGHTS -->
+      <div class="section-header"><div class="section-title">Focus patterns</div></div>
+      <div id="insights-container">
+        <div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <div class="empty-title">Patterns appear after 3+ entries</div>
+          <div class="empty-sub">Start logging daily and your patterns will surface here</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LOG VIEW ============ -->
+    <div id="view-log" class="view">
+      <div class="log-header">
+        <div class="log-title">Today's Reflection</div>
+        <div class="log-subtitle" id="log-date-sub"></div>
+      </div>
+
+      <!-- PHASE NAV -->
+      <div class="phase-nav">
+        <div class="phase-dot active" id="pnav-0"><div class="phase-dot-num">1</div>Wins</div>
+        <div class="phase-dot" id="pnav-1"><div class="phase-dot-num">2</div>Build</div>
+        <div class="phase-dot" id="pnav-2"><div class="phase-dot-num">3</div>Stop</div>
+        <div class="phase-dot" id="pnav-3"><div class="phase-dot-num">4</div>Benchmarks</div>
+        <div class="phase-dot" id="pnav-4"><div class="phase-dot-num">5</div>Energy</div>
+      </div>
+
+      <!-- PHASE 0: WINS -->
+      <div class="phase-panel active" id="phase-0">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <div class="phase-icon green">✅</div>
+            <div>
+              <div class="phase-card-title">What worked today?</div>
+              <div class="phase-card-sub">Wins, closed deals, good client work, momentum, anything that moved the needle</div>
+            </div>
+          </div>
+          <div class="timer-row">
+            <div class="timer-display" id="timer-0">2:00</div>
+            <div class="timer-track"><div class="timer-fill" id="tbar-0" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div class="section-title" style="margin-bottom:0.75rem;">Quick prompts — tap to add</div>
+            <div class="prompts-grid" id="prompts-wins"></div>
+          </div>
+          <label class="field-label">Your reflection</label>
+          <textarea id="ans-wins" placeholder="What actually worked? Be specific. Numbers help."></textarea>
+          <div class="nav-btns">
+            <div></div>
+            <button class="btn-next" onclick="nextPhase(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 1: BUILD -->
+      <div class="phase-panel" id="phase-1">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <div class="phase-icon blue">📈</div>
+            <div>
+              <div class="phase-card-title">What do you want to build on?</div>
+              <div class="phase-card-sub">Skills, habits, focus areas — what needs more reps?</div>
+            </div>
+          </div>
+          <div class="timer-row">
+            <div class="timer-display" id="timer-1">2:00</div>
+            <div class="timer-track"><div class="timer-fill" id="tbar-1" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div class="section-title" style="margin-bottom:0.75rem;">Quick prompts</div>
+            <div class="prompts-grid" id="prompts-build"></div>
+          </div>
+          <label class="field-label">Your reflection</label>
+          <textarea id="ans-build" placeholder="What's the lever you want to pull harder?"></textarea>
+          <div class="nav-btns">
+            <button class="btn-back" onclick="nextPhase(0)">← Back</button>
+            <button class="btn-next" onclick="nextPhase(2)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2: STOP -->
+      <div class="phase-panel" id="phase-2">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <div class="phase-icon red">🛑</div>
+            <div>
+              <div class="phase-card-title">What do you need to stop?</div>
+              <div class="phase-card-sub">Be ruthless. What behaviors, patterns, or time drains are costing you?</div>
+            </div>
+          </div>
+          <div class="timer-row">
+            <div class="timer-display" id="timer-2">3:00</div>
+            <div class="timer-track"><div class="timer-fill" id="tbar-2" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div class="section-title" style="margin-bottom:0.75rem;">Quick prompts</div>
+            <div class="prompts-grid" id="prompts-stop"></div>
+          </div>
+          <label class="field-label">Your reflection</label>
+          <textarea id="ans-stop" placeholder="What are you doing that isn't serving you right now?"></textarea>
+          <div class="nav-btns">
+            <button class="btn-back" onclick="nextPhase(1)">← Back</button>
+            <button class="btn-next" onclick="nextPhase(3)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: BENCHMARKS -->
+      <div class="phase-panel" id="phase-3">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <div class="phase-icon orange">🎯</div>
+            <div>
+              <div class="phase-card-title">Benchmark check-in</div>
+              <div class="phase-card-sub">Did you show up for your key behaviors today? Honest answers only.</div>
+            </div>
+          </div>
+          <div id="benchmarks-grid" class="bench-grid"></div>
+          <div class="nav-btns">
+            <button class="btn-back" onclick="nextPhase(2)">← Back</button>
+            <button class="btn-next" onclick="nextPhase(4)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 4: ENERGY -->
+      <div class="phase-panel" id="phase-4">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <div class="phase-icon orange">⚡</div>
+            <div>
+              <div class="phase-card-title">Energy & overall score</div>
+              <div class="phase-card-sub">How did your physical and mental state show up today?</div>
+            </div>
+          </div>
+          <div style="margin-bottom:1.5rem;">
+            <div class="energy-row">
+              <label class="energy-label">Mental clarity</label>
+              <input type="range" id="e-mental" min="1" max="10" value="5" oninput="document.getElementById('ev-mental').textContent=this.value">
+              <div class="energy-val" id="ev-mental">5</div>
+            </div>
+            <div class="energy-row">
+              <label class="energy-label">Physical energy</label>
+              <input type="range" id="e-physical" min="1" max="10" value="5" oninput="document.getElementById('ev-physical').textContent=this.value">
+              <div class="energy-val" id="ev-physical">5</div>
+            </div>
+            <div class="energy-row">
+              <label class="energy-label">Focus quality</label>
+              <input type="range" id="e-focus" min="1" max="10" value="5" oninput="document.getElementById('ev-focus').textContent=this.value">
+              <div class="energy-val" id="ev-focus">5</div>
+            </div>
+            <div class="energy-row">
+              <label class="energy-label">Overall day</label>
+              <input type="range" id="e-overall" min="1" max="10" value="5" oninput="document.getElementById('ev-overall').textContent=this.value">
+              <div class="energy-val" id="ev-overall">5</div>
+            </div>
+          </div>
+          <label class="field-label">Anything else to note?</label>
+          <textarea id="ans-notes" placeholder="Optional — context for future you" style="min-height:80px;"></textarea>
+          <div class="nav-btns">
+            <button class="btn-back" onclick="nextPhase(3)">← Back</button>
+            <button class="btn-next" onclick="saveAndGetCoaching()" id="btn-save-coaching">Save + Get Coaching ✦</button>
+          </div>
+        </div>
+
+        <!-- AI COACHING OUTPUT -->
+        <div class="coaching-wrap" id="coaching-wrap" style="display:none;">
+          <div class="coaching-header">
+            <div class="coaching-badge">✦ AI Coaching</div>
+            <div class="section-title">Today's debrief</div>
+          </div>
+          <div class="coaching-output" id="coaching-output"></div>
+          <div style="margin-top:1.5rem; display:flex; gap:0.75rem;">
+            <button class="btn-next" onclick="finishAndGoToDashboard()">View Dashboard →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HISTORY VIEW ============ -->
+    <div id="view-history" class="view">
+      <div class="dashboard-header">
+        <div>
+          <div class="date-display">All reflections</div>
+          <div class="greeting" style="font-size:1.5rem;">Your <em>history</em></div>
+        </div>
+      </div>
+      <div class="history-grid" id="history-list">
+        <div class="no-entries-msg">No entries yet. Start logging!</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: entry detail -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Entry Detail</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+const STORAGE_KEY = 'operatorOS_v1';
+
+function getData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { entries: [] };
+  } catch { return { entries: [] }; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getTodayEntry() {
+  const data = getData();
+  return data.entries.find(e => e.date === todayStr()) || null;
+}
+
+// ============================================================
+// PROMPTS CONFIG
+// ============================================================
+const PROMPTS = {
+  wins: [
+    { cat: 'Clients', text: 'Closed or moved a deal forward' },
+    { cat: 'Content', text: 'Posted on social / sent newsletter' },
+    { cat: 'Revenue', text: 'Hit a revenue or billing milestone' },
+    { cat: 'Ops', text: 'Cleaned up a process or workflow' },
+    { cat: 'Team', text: 'Hired, trained, or leveled up a team member' },
+    { cat: 'Delivery', text: 'Delivered great work for a client' },
+    { cat: 'Personal', text: 'Protected my morning / did my routine' },
+    { cat: 'Growth', text: 'Took action on a growth lever' },
+  ],
+  build: [
+    { cat: 'Content', text: 'Post more consistently on social / LinkedIn' },
+    { cat: 'Sales', text: 'Tighten my outreach and follow-up system' },
+    { cat: 'Ops', text: 'Simplify and document agency processes' },
+    { cat: 'Client', text: 'Deepen relationships with top clients' },
+    { cat: 'Strategy', text: 'Spend more time on high-leverage decisions' },
+    { cat: 'Energy', text: 'Protect my mornings and physical health' },
+    { cat: 'Team', text: 'Better delegation and team accountability' },
+    { cat: 'Learning', text: 'Level up a skill or study the market' },
+  ],
+  stop: [
+    { cat: 'Habits', text: 'Phone first thing in the morning' },
+    { cat: 'Habits', text: 'Mid-day phone rabbit holes' },
+    { cat: 'Diet', text: 'Sugar / junk food that kills my afternoon' },
+    { cat: 'Ops', text: 'Adding complexity instead of cutting it' },
+    { cat: 'Time', text: 'Being reactive instead of scheduled' },
+    { cat: 'Team', text: 'Doing work my team should own' },
+    { cat: 'Sales', text: 'Ghosting follow-ups on warm leads' },
+    { cat: 'Mind', text: 'Skipping my prep / affirmation routine' },
+  ],
+};
+
+const BENCHMARKS = [
+  { id: 'content', icon: '📣', label: 'Posted content today' },
+  { id: 'morning', icon: '🌅', label: 'Protected morning routine' },
+  { id: 'clients', icon: '💼', label: 'Did proactive client work' },
+  { id: 'outreach', icon: '📨', label: 'Sent outreach / follow-ups' },
+  { id: 'diet', icon: '🥗', label: 'Ate clean / no junk' },
+  { id: 'exercise', icon: '💪', label: 'Moved / exercised' },
+  { id: 'deepwork', icon: '🧠', label: 'Had a deep work block' },
+  { id: 'newsletter', icon: '📧', label: 'Worked on newsletter / emails' },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentPhase = 0;
+let phaseTimers = {};
+let selectedPrompts = { wins: [], build: [], stop: [] };
+let benchmarkStates = {};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const idx = ['dashboard', 'log', 'history'].indexOf(name);
+  if (idx >= 0 && tabs[idx]) tabs[idx].classList.add('active');
+
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'log') initLog();
+  if (name === 'history') renderHistory();
+}
+
+// ============================================================
+// INIT LOG
+// ============================================================
+function initLog() {
+  currentPhase = 0;
+  selectedPrompts = { wins: [], build: [], stop: [] };
+  benchmarkStates = {};
+
+  const today = getTodayEntry();
+  document.getElementById('log-date-sub').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+  // Render prompt grids
+  renderPromptGrid('prompts-wins', 'wins');
+  renderPromptGrid('prompts-build', 'build');
+  renderPromptGrid('prompts-stop', 'stop');
+
+  // Render benchmarks
+  renderBenchmarkGrid();
+
+  // Prefill if editing today
+  if (today) {
+    document.getElementById('ans-wins').value = today.wins || '';
+    document.getElementById('ans-build').value = today.build || '';
+    document.getElementById('ans-stop').value = today.stop || '';
+    document.getElementById('ans-notes').value = today.notes || '';
+    if (today.energy) {
+      ['mental','physical','focus','overall'].forEach(k => {
+        const el = document.getElementById('e-' + k);
+        const ev = document.getElementById('ev-' + k);
+        if (el && today.energy[k]) { el.value = today.energy[k]; ev.textContent = today.energy[k]; }
+      });
+    }
+    if (today.benchmarks) {
+      benchmarkStates = { ...today.benchmarks };
+    }
+  }
+
+  // Show phase 0
+  showPhase(0);
+
+  // Hide coaching
+  document.getElementById('coaching-wrap').style.display = 'none';
+  document.getElementById('btn-save-coaching').style.display = 'inline-flex';
+}
+
+function renderPromptGrid(containerId, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = PROMPTS[type].map((p, i) => `
+    <button class="prompt-btn" id="pbtn-${type}-${i}" onclick="togglePrompt('${type}',${i})">
+      <div class="prompt-category">${p.cat}</div>
+      <div class="prompt-text">${p.text}</div>
+    </button>
+  `).join('');
+}
+
+function togglePrompt(type, idx) {
+  const btn = document.getElementById(`pbtn-${type}-${idx}`);
+  const text = PROMPTS[type][idx].text;
+  const arr = selectedPrompts[type];
+  const pos = arr.indexOf(text);
+  if (pos === -1) {
+    arr.push(text);
+    btn.classList.add('selected');
+    const ta = document.getElementById('ans-' + type);
+    ta.value = (ta.value ? ta.value.trimEnd() + '\n— ' : '— ') + text;
+  } else {
+    arr.splice(pos, 1);
+    btn.classList.remove('selected');
+    const ta = document.getElementById('ans-' + type);
+    ta.value = ta.value.replace('\n— ' + text, '').replace('— ' + text, '').trim();
+  }
+}
+
+function renderBenchmarkGrid() {
+  const grid = document.getElementById('benchmarks-grid');
+  grid.innerHTML = BENCHMARKS.map(b => {
+    const state = benchmarkStates[b.id] || 'none';
+    return `
+      <div class="bench-toggle ${state}" id="btog-${b.id}" onclick="cycleBenchmark('${b.id}')">
+        <span class="bench-toggle-icon">${b.icon}</span>
+        <span class="bench-toggle-label">${b.label}</span>
+        <span class="bench-toggle-state">${stateLabel(state)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function stateLabel(state) {
+  if (state === 'yes') return '✓ YES';
+  if (state === 'partial') return '~ PARTIAL';
+  if (state === 'no') return '✕ NO';
+  return '· TAP';
+}
+
+function cycleBenchmark(id) {
+  const states = ['none', 'yes', 'partial', 'no'];
+  const cur = benchmarkStates[id] || 'none';
+  const next = states[(states.indexOf(cur) + 1) % states.length];
+  benchmarkStates[id] = next;
+  const el = document.getElementById('btog-' + id);
+  el.className = `bench-toggle ${next}`;
+  el.querySelector('.bench-toggle-state').textContent = stateLabel(next);
+}
+
+// ============================================================
+// PHASE NAVIGATION + TIMERS
+// ============================================================
+const PHASE_DURATIONS = [120, 120, 180, 0, 0];
+
+function showPhase(n) {
+  document.querySelectorAll('.phase-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.phase-dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i < n) d.classList.add('done');
+    if (i === n) d.classList.add('active');
+  });
+  currentPhase = n;
+
+  // Start timer if applicable
+  if (n < 3 && PHASE_DURATIONS[n] > 0) startPhaseTimer(n);
+}
+
+function nextPhase(n) {
+  clearAllTimers();
+  showPhase(n);
+}
+
+function startPhaseTimer(phase) {
+  clearAllTimers();
+  let secs = PHASE_DURATIONS[phase];
+  const total = secs;
+  const display = document.getElementById('timer-' + phase);
+  const bar = document.getElementById('tbar-' + phase);
+  if (!display || !bar) return;
+
+  phaseTimers[phase] = setInterval(() => {
+    secs--;
+    display.textContent = fmtSecs(secs);
+    bar.style.width = Math.max(0, (secs / total) * 100) + '%';
+    if (secs <= 0) {
+      clearInterval(phaseTimers[phase]);
+      display.textContent = "Time's up!";
+    }
+  }, 1000);
+}
+
+function clearAllTimers() {
+  Object.values(phaseTimers).forEach(t => clearInterval(t));
+  phaseTimers = {};
+}
+
+function fmtSecs(s) {
+  if (s < 0) return '0:00';
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+// ============================================================
+// SAVE + AI COACHING
+// ============================================================
+async function saveAndGetCoaching() {
+  const entry = {
+    date: todayStr(),
+    wins: document.getElementById('ans-wins').value.trim(),
+    build: document.getElementById('ans-build').value.trim(),
+    stop: document.getElementById('ans-stop').value.trim(),
+    notes: document.getElementById('ans-notes').value.trim(),
+    benchmarks: { ...benchmarkStates },
+    energy: {
+      mental: parseInt(document.getElementById('e-mental').value),
+      physical: parseInt(document.getElementById('e-physical').value),
+      focus: parseInt(document.getElementById('e-focus').value),
+      overall: parseInt(document.getElementById('e-overall').value),
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  // Compute score
+  entry.score = computeScore(entry);
+
+  // Save
+  const data = getData();
+  const existing = data.entries.findIndex(e => e.date === entry.date);
+  if (existing >= 0) data.entries[existing] = entry;
+  else data.entries.push(entry);
+  saveData(data);
+
+  // Show coaching section
+  document.getElementById('coaching-wrap').style.display = 'block';
+  document.getElementById('btn-save-coaching').style.display = 'none';
+  const output = document.getElementById('coaching-output');
+  output.innerHTML = '<div class="thinking-dots"><span></span><span></span><span></span></div> Analyzing your day...';
+
+  // Build prompt
+  const benchSummary = BENCHMARKS.map(b => `${b.label}: ${benchmarkStates[b.id] || 'not checked'}`).join('\n');
+  const energySummary = `Mental ${entry.energy.mental}/10 | Physical ${entry.energy.physical}/10 | Focus ${entry.energy.focus}/10 | Overall ${entry.energy.overall}/10`;
+  const prompt = `You are a no-BS executive coach for a DTC email marketing agency founder. Be direct, tactical, and honest. Max 200 words. No bullet lists, flowing paragraphs only.
+
+Today's reflection:
+WINS: ${entry.wins || 'none logged'}
+BUILD ON: ${entry.build || 'none logged'}
+STOP: ${entry.stop || 'none logged'}
+NOTES: ${entry.notes || 'none'}
+
+BENCHMARKS:
+${benchSummary}
+
+ENERGY: ${energySummary}
+
+Provide a concise coaching debrief that:
+1. Calls out the single most important pattern you see (positive or negative)
+2. Gives one specific, actionable call to action for tomorrow
+3. If something in "STOP" is a real threat to momentum, name it plainly
+
+Wrap up with one punchy sentence that will stick with them tomorrow.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await res.json();
+    const text = d.content?.find(b => b.type === 'text')?.text || 'Could not generate coaching at this time.';
+
+    // Format nicely
+    const paras = text.split(/\n\n+/).filter(Boolean);
+    output.innerHTML = paras.map((p, i) =>
+      i === paras.length - 1
+        ? `<p><strong class="highlight">${p}</strong></p>`
+        : `<p>${p}</p>`
+    ).join('');
+
+    // Save coaching to entry
+    const data2 = getData();
+    const ei = data2.entries.findIndex(e => e.date === entry.date);
+    if (ei >= 0) { data2.entries[ei].coaching = text; saveData(data2); }
+  } catch (err) {
+    output.innerHTML = `<p>Entry saved. AI coaching unavailable — open this app from a server (not file://) or deploy to GitHub Pages.</p>`;
+  }
+
+  // Scroll to coaching
+  document.getElementById('coaching-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function computeScore(entry) {
+  let score = 0;
+  const yesCount = Object.values(entry.benchmarks).filter(v => v === 'yes').length;
+  const partialCount = Object.values(entry.benchmarks).filter(v => v === 'partial').length;
+  score += yesCount * 10 + partialCount * 5;
+  score += entry.energy.overall * 3;
+  if (entry.wins && entry.wins.length > 20) score += 10;
+  if (entry.stop && entry.stop.length > 20) score += 10;
+  return Math.min(100, Math.round(score));
+}
+
+function finishAndGoToDashboard() {
+  clearAllTimers();
+  showView('dashboard');
+}
+
+// ============================================================
+// DASHBOARD RENDER
+// ============================================================
+function renderDashboard() {
+  const data = getData();
+  const entries = data.entries.sort((a, b) => b.date.localeCompare(a.date));
+
+  // Date + greeting
+  const now = new Date();
+  const h = now.getHours();
+  document.getElementById('time-of-day').textContent = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  document.getElementById('dash-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  // Stats
+  const streak = computeStreak(entries);
+  document.getElementById('nav-streak').textContent = streak;
+  document.getElementById('stat-streak').textContent = streak;
+
+  const monthEntries = entries.filter(e => e.date.startsWith(now.toISOString().slice(0,7)));
+  document.getElementById('stat-month').textContent = monthEntries.length;
+  document.getElementById('stat-month-days').textContent = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  document.getElementById('stat-total').textContent = entries.length;
+
+  const last7 = entries.slice(0, 7);
+  const avgEnergy = last7.length
+    ? Math.round(last7.reduce((s,e) => s + (e.energy?.overall || 5), 0) / last7.length * 10) / 10
+    : '—';
+  document.getElementById('stat-energy').textContent = avgEnergy;
+
+  // Heatmap
+  renderHeatmap(entries);
+
+  // Benchmarks
+  renderBenchSummary(entries);
+
+  // Recent entries
+  renderRecentEntries(entries.slice(0, 4));
+
+  // Insights
+  renderInsights(entries);
+}
+
+function computeStreak(entries) {
+  if (!entries.length) return 0;
+  const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+  const today = todayStr();
+  let streak = 0;
+  let cursor = new Date();
+
+  for (let i = 0; i < 365; i++) {
+    const d = cursor.toISOString().slice(0,10);
+    if (sorted.find(e => e.date === d)) {
+      streak++;
+    } else if (d === today) {
+      // ok, not logged yet today
+    } else {
+      break;
+    }
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderHeatmap(entries) {
+  const dateSet = {};
+  entries.forEach(e => { dateSet[e.date] = (e.score || 50); });
+
+  const container = document.getElementById('heatmap-container');
+  const today = new Date();
+  const startDate = new Date(today);
+  startDate.setMonth(startDate.getMonth() - 5);
+  startDate.setDate(1);
+  // Align to Sunday
+  while (startDate.getDay() !== 0) startDate.setDate(startDate.getDate() - 1);
+
+  // Build weeks
+  const weeks = [];
+  let cur = new Date(startDate);
+  while (cur <= today) {
+    const week = [];
+    for (let d = 0; d < 7; d++) {
+      week.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    weeks.push(week);
+  }
+
+  // Month labels
+  const monthLabels = [];
+  let lastMonth = -1;
+  weeks.forEach((week, wi) => {
+    const m = week[0].getMonth();
+    if (m !== lastMonth) {
+      monthLabels.push({ wi, label: week[0].toLocaleDateString('en-US', { month: 'short' }) });
+      lastMonth = m;
+    }
+  });
+
+  const dayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  let html = `<div style="display:flex;gap:8px;align-items:flex-start;">
+    <div class="heatmap-days-col">
+      ${dayLabels.map((d,i) => `<div class="heatmap-day-label">${i%2===1?d:''}</div>`).join('')}
+    </div>
+    <div style="flex:1;overflow-x:auto;">
+      <div class="heatmap-months">
+        ${weeks.map((w, wi) => {
+          const ml = monthLabels.find(m => m.wi === wi);
+          return `<div style="min-width:16px;font-size:0.6rem;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;">${ml ? ml.label : ''}</div>`;
+        }).join('')}
+      </div>
+      <div class="heatmap-weeks">
+        ${weeks.map(week => `
+          <div class="heatmap-week">
+            ${week.map(day => {
+              const ds = day.toISOString().slice(0,10);
+              const isToday = ds === todayStr();
+              const isFuture = day > today;
+              const score = dateSet[ds];
+              let cls = 'heatmap-cell';
+              if (isFuture) cls += ' future';
+              else if (score >= 80) cls += ' logged-4';
+              else if (score >= 60) cls += ' logged-3';
+              else if (score >= 40) cls += ' logged-2';
+              else if (score) cls += ' logged-1';
+              if (isToday) cls += ' today';
+              const tip = score ? `${ds}: ${score}/100` : (isFuture ? '' : ds);
+              return `<div class="${cls}" data-tip="${tip}"></div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderBenchSummary(entries) {
+  const last30 = entries.filter(e => {
+    const d = new Date(e.date);
+    const ago = new Date(); ago.setDate(ago.getDate() - 30);
+    return d >= ago;
+  });
+
+  if (last30.length < 2) {
+    document.getElementById('bench-summary-list').innerHTML = '<div class="no-entries-msg">Log more days to see benchmark trends</div>';
+    return;
+  }
+
+  const list = document.getElementById('bench-summary-list');
+  list.innerHTML = BENCHMARKS.map(b => {
+    const total = last30.filter(e => e.benchmarks && e.benchmarks[b.id]).length;
+    const yes = last30.filter(e => e.benchmarks && e.benchmarks[b.id] === 'yes').length;
+    const partial = last30.filter(e => e.benchmarks && e.benchmarks[b.id] === 'partial').length;
+    const pct = total > 0 ? Math.round((yes + partial * 0.5) / last30.length * 100) : 0;
+    const barClass = pct >= 70 ? 'green' : pct >= 40 ? '' : 'red';
+    return `
+      <div class="bench-item">
+        <span class="bench-name">${b.icon} ${b.label}</span>
+        <div class="bench-bar-wrap"><div class="bench-bar ${barClass}" style="width:${pct}%"></div></div>
+        <span class="bench-pct">${pct}%</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRecentEntries(entries) {
+  const el = document.getElementById('recent-entries-list');
+  if (!entries.length) { el.innerHTML = '<div class="no-entries-msg">No entries yet. Start logging!</div>'; return; }
+  el.innerHTML = entries.map(e => {
+    const scoreClass = e.score >= 70 ? 'score-high' : e.score >= 40 ? 'score-mid' : 'score-low';
+    const chips = [
+      e.wins ? `<span class="chip win">✅ Win</span>` : '',
+      e.build ? `<span class="chip build">📈 Build</span>` : '',
+      e.stop ? `<span class="chip stop">🛑 Stop</span>` : '',
+    ].filter(Boolean).join('');
+    return `
+      <div class="entry-card" onclick="openEntryModal('${e.date}')">
+        <div class="entry-top">
+          <span class="entry-date">${formatDate(e.date)}</span>
+          <span class="entry-score history-score-badge ${scoreClass}">${e.score || 0}/100</span>
+        </div>
+        <div class="entry-chips">${chips}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderInsights(entries) {
+  const el = document.getElementById('insights-container');
+  if (entries.length < 3) return;
+
+  const last7 = entries.slice(0, 7);
+
+  // Top stop pattern
+  const stopWords = {};
+  entries.slice(0, 14).forEach(e => {
+    if (e.stop) e.stop.toLowerCase().split(/[\s,.\n]+/).forEach(w => {
+      if (w.length > 4) stopWords[w] = (stopWords[w] || 0) + 1;
+    });
+  });
+  const topStop = Object.entries(stopWords).sort((a,b) => b[1]-a[1])[0];
+
+  // Best energy day
+  const dayAvg = {};
+  entries.forEach(e => {
+    const day = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
+    if (!dayAvg[day]) dayAvg[day] = [];
+    dayAvg[day].push(e.energy?.overall || 5);
+  });
+  let bestDay = null, bestScore = 0;
+  Object.entries(dayAvg).forEach(([day, arr]) => {
+    const avg = arr.reduce((a,b) => a+b,0) / arr.length;
+    if (avg > bestScore) { bestScore = avg; bestDay = day; }
+  });
+
+  // Benchmark streak leader
+  const benchHits = {};
+  BENCHMARKS.forEach(b => {
+    benchHits[b.id] = entries.filter(e => e.benchmarks && e.benchmarks[b.id] === 'yes').length;
+  });
+  const topBench = Object.entries(benchHits).sort((a,b) => b[1]-a[1])[0];
+  const topBenchLabel = BENCHMARKS.find(b => b.id === topBench?.[0])?.label;
+
+  el.innerHTML = `<div class="insight-cards">
+    <div class="insight-card">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-title">Best energy day</div>
+      <div class="insight-text">${bestDay || 'Not enough data'} — avg ${Math.round(bestScore*10)/10}/10. Schedule your hardest work here.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">🛑</div>
+      <div class="insight-title">Top stop pattern</div>
+      <div class="insight-text">"${topStop?.[0] || '—'}" appears most in your stop column. It's a real pattern, not a one-off.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">🏆</div>
+      <div class="insight-title">Strongest benchmark</div>
+      <div class="insight-text">${topBenchLabel || 'Keep logging'} — your most consistent behavior. Protect it.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon">📊</div>
+      <div class="insight-title">Logged this month</div>
+      <div class="insight-text">${entries.filter(e => e.date.startsWith(new Date().toISOString().slice(0,7))).length} days. ${entries.length >= 20 ? 'Solid consistency.' : 'Keep stacking the reps.'}</div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// HISTORY VIEW
+// ============================================================
+function renderHistory() {
+  const data = getData();
+  const entries = [...data.entries].sort((a, b) => b.date.localeCompare(a.date));
+  const el = document.getElementById('history-list');
+
+  if (!entries.length) {
+    el.innerHTML = '<div class="no-entries-msg">No entries yet. Start logging!</div>';
+    return;
+  }
+
+  el.innerHTML = entries.map(e => {
+    const scoreClass = e.score >= 70 ? 'score-high' : e.score >= 40 ? 'score-mid' : 'score-low';
+    const benchYes = Object.values(e.benchmarks || {}).filter(v => v === 'yes').length;
+    return `
+      <div class="history-card" onclick="toggleHistoryExpand(this)">
+        <div class="history-top">
+          <div class="history-date">${formatDate(e.date)}</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span style="font-size:0.7rem;color:var(--text3);">⚡ ${e.energy?.overall || '—'}/10</span>
+            <span style="font-size:0.7rem;color:var(--text3);">🎯 ${benchYes}/${BENCHMARKS.length}</span>
+            <span class="history-score-badge ${scoreClass}">${e.score || 0}/100</span>
+          </div>
+        </div>
+        <div class="history-body">
+          <div>
+            <div class="history-section-title">✅ Wins</div>
+            <div class="history-section-text">${(e.wins || 'Nothing logged').slice(0, 120)}${(e.wins || '').length > 120 ? '…' : ''}</div>
+          </div>
+          <div>
+            <div class="history-section-title">📈 Build</div>
+            <div class="history-section-text">${(e.build || 'Nothing logged').slice(0, 120)}${(e.build || '').length > 120 ? '…' : ''}</div>
+          </div>
+          <div>
+            <div class="history-section-title">🛑 Stop</div>
+            <div class="history-section-text">${(e.stop || 'Nothing logged').slice(0, 120)}${(e.stop || '').length > 120 ? '…' : ''}</div>
+          </div>
+        </div>
+        ${e.coaching ? `
+          <div class="history-expanded">
+            <div class="history-section-title" style="margin-bottom:0.5rem;">✦ AI Coaching</div>
+            <div class="history-ai-summary">${e.coaching}</div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleHistoryExpand(card) {
+  const exp = card.querySelector('.history-expanded');
+  if (exp) exp.classList.toggle('open');
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openEntryModal(date) {
+  const data = getData();
+  const entry = data.entries.find(e => e.date === date);
+  if (!entry) return;
+
+  document.getElementById('modal-title').textContent = formatDate(date);
+  const benchRows = BENCHMARKS.map(b => {
+    const s = entry.benchmarks?.[b.id] || 'none';
+    const color = s === 'yes' ? 'var(--green)' : s === 'partial' ? 'var(--orange)' : s === 'no' ? 'var(--red)' : 'var(--text3)';
+    return `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.75rem;">
+      <span style="color:var(--text2);">${b.icon} ${b.label}</span>
+      <span style="color:${color};font-weight:500;">${stateLabel(s)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:grid;gap:1rem;">
+      ${[['✅ Wins', entry.wins], ['📈 Build on', entry.build], ['🛑 Stop', entry.stop]].map(([t, v]) => v ? `
+        <div>
+          <div class="history-section-title" style="margin-bottom:0.4rem;">${t}</div>
+          <div style="font-size:0.8rem;color:var(--text2);line-height:1.7;background:var(--surface2);border-radius:6px;padding:0.75rem;">${v}</div>
+        </div>
+      ` : '').filter(Boolean).join('')}
+      <div>
+        <div class="history-section-title" style="margin-bottom:0.75rem;">🎯 Benchmarks</div>
+        ${benchRows}
+      </div>
+      ${entry.energy ? `
+        <div>
+          <div class="history-section-title" style="margin-bottom:0.5rem;">⚡ Energy</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            ${Object.entries(entry.energy).map(([k,v]) => `
+              <div style="background:var(--surface2);border-radius:6px;padding:0.6rem 0.75rem;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.7rem;color:var(--text3);text-transform:capitalize;">${k}</span>
+                <span style="font-family:var(--display);font-size:1rem;font-weight:700;color:var(--accent);">${v}/10</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+      ${entry.coaching ? `
+        <div>
+          <div class="history-section-title" style="margin-bottom:0.5rem;">✦ AI Coaching</div>
+          <div style="font-size:0.8rem;color:var(--text2);line-height:1.7;background:var(--surface2);border-radius:6px;padding:0.75rem;">${entry.coaching}</div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function formatDate(dateStr) {
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderDashboard();
+});
+</script>
+</body>
+</html>
